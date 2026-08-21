@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Lorenzo DiFrancesco
+Copyright (c) 2026 Lorenzo Di Francesco
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -20,22 +20,66 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
----
+------------------------------------------------------------------------------
 
-ADDITIONAL NOTICES
+MEDICAL / CLINICAL USE DISCLAIMER
 
-Medical disclaimer. This software is a clinical reference calculator, not a
-medical device. It is not FDA-cleared, not intended for diagnostic use, and
-does not provide medical advice or clinical decisions. Any use in patient
-care is at the sole discretion and professional responsibility of a licensed
-clinician. The threshold summaries and interpretation bands displayed are
-informational digests of the peer-reviewed literature cited in the
-application and are not treatment recommendations.
+This software ("AM-PAC 6-Clicks Calculator") is provided as a general
+informational and clinical decision-support convenience tool only. It is
+NOT a medical device, and it has NOT been reviewed, cleared, or approved by
+the U.S. Food and Drug Administration or any other regulatory body. It is
+not intended to diagnose, treat, cure, or prevent any disease or condition,
+and it is not a substitute for professional medical judgment, evaluation by
+a qualified and licensed clinician, or your institution's official
+discharge-planning, therapy-consult, or standard-of-care policies.
 
-AM-PAC "6-Clicks" instrument. The Activity Measure for Post-Acute Care
-"6-Clicks" instrument is separately licensed by Boston University and
-distributed by Pearson Assessments. The MIT license above covers only the
-source code, styling, layout, threshold-interpretation logic, and
-documentation in this repository. It does not grant any rights in the
-underlying AM-PAC instrument. Institutional deployment should verify current
-licensing terms with the rights holder.
+Scoring logic, cutoff values, and interpretive bands implemented in this
+software are derived from publicly available descriptions of the AM-PAC
+"6-Clicks" short forms and associated published literature (see the
+"References" section of README.md and ampac_6clicks.md). They have not been
+independently re-validated by the authors of this software against the
+original instrument. Clinical cutoffs referenced in this tool (e.g., raw
+score bands for discharge destination or therapy-consult recommendations)
+reflect commonly cited findings in the literature at the time of writing and
+may not reflect the most current evidence, your patient population, or your
+institution's validated thresholds.
+
+USE OF THIS SOFTWARE IS ENTIRELY AT YOUR OWN RISK. The authors, contributors,
+and copyright holders disclaim all liability for clinical decisions made
+using this tool, for any inaccuracy in scoring, calculation, or
+interpretation, and for any direct, indirect, incidental, or consequential
+harm arising from its use or misuse. Always confirm scores and clinical
+interpretations independently and defer to your professional clinical
+judgment and your institution's policies.
+
+------------------------------------------------------------------------------
+
+AM-PAC INSTRUMENT NOTICE
+
+"AM-PAC" (Activity Measure for Post-Acute Care), including the "6-Clicks"
+short forms, is a proprietary, copyrighted outcomes-measurement instrument
+developed at Boston University and licensed for clinical and commercial use
+through CRE Care, LLC. "AM-PAC" is a trademark of Trustees of Boston
+University.
+
+This repository and software are an independent, unofficial implementation
+that reproduces publicly described item content and scoring logic for
+educational and decision-support convenience purposes. This project:
+
+  (a) is NOT endorsed by, sponsored by, affiliated with, or distributed by
+      Trustees of Boston University, CRE Care, LLC, or any AM-PAC
+      instrument licensor;
+  (b) does NOT grant any license to the official, copyrighted AM-PAC
+      item banks, computer-adaptive testing engine, normed/T-score
+      conversion tables, or any other proprietary AM-PAC materials; and
+  (c) should NOT be represented as the official, validated AM-PAC
+      instrument in any clinical, research, billing, or regulatory
+      context.
+
+If you require the official, licensed AM-PAC instrument — including
+computer-adaptive testing, normed T-scores, or validated psychometric
+properties — for clinical, research, or commercial use, please obtain
+proper licensing directly from CRE Care, LLC (crecare.com) or Boston
+University. The MIT license above applies solely to the original source
+code written for this repository and does not extend any rights to the
+AM-PAC name, trademarks, or proprietary instrument content.

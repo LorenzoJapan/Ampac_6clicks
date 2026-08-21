@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AM-PAC "6-Clicks" Calculator</title>
+<style>
+  :root{
+    --bg:#f4f6f8;
+    --panel:#ffffff;
+    --ink:#1f2933;
+    --muted:#5b6672;
+    --border:#d7dde3;
+    --accent:#2563a8;
+    --accent-dark:#1a4a7a;
+    --good:#1f7a3d;
+    --good-bg:#e6f5ea;
+    --warn:#9a6b00;
+    --warn-bg:#fdf1d9;
+    --bad:#a3241f;
+    --bad-bg:#fbe8e7;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    padding:24px 16px 64px;
+  }
+  .wrap{max-width:840px;margin:0 auto;}
+  header.page-header{margin-bottom:20px;}
+  h1{font-size:1.5rem;margin:0 0 4px;}
+  .subtitle{color:var(--muted);font-size:0.95rem;margin:0;}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:18px;
+  }
+  .disclaimer{
+    background:#fff8e6;
+    border:1px solid #e8d18a;
+    border-radius:var(--radius);
+    padding:14px 16px;
+    font-size:0.85rem;
+    color:#6b5300;
+    margin-bottom:18px;
+  }
+  .disclaimer strong{display:block;margin-bottom:4px;}
+  .mode-picker{
+    display:flex;
+    gap:8px;
+    margin-bottom:4px;
+    flex-wrap:wrap;
+  }
+  .mode-btn{
+    flex:1 1 200px;
+    padding:12px 14px;
+    border:1px solid var(--border);
+    background:#fafbfc;
+    border-radius:var(--radius);
+    cursor:pointer;
+    font-size:0.95rem;
+    font-weight:600;
+    color:var(--muted);
+    text-align:left;
+    transition:border-color .15s, background .15s, color .15s;
+  }
+  .mode-btn small{display:block;font-weight:400;font-size:0.78rem;margin-top:2px;color:var(--muted);}
+  .mode-btn.active{
+    border-color:var(--accent);
+    background:#eaf2fb;
+    color:var(--accent-dark);
+  }
+  .mode-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  h2{font-size:1.05rem;margin:0 0 4px;}
+  .form-desc{color:var(--muted);font-size:0.85rem;margin:0 0 16px;}
+  .item{
+    border-top:1px solid var(--border);
+    padding:14px 0;
+  }
+  .item:first-of-type{border-top:none;padding-top:6px;}
+  .item-label{font-weight:600;font-size:0.95rem;margin-bottom:8px;}
+  .item-num{color:var(--accent);margin-right:6px;}
+  fieldset{border:none;margin:0;padding:0;}
+  legend{position:absolute;left:-9999px;}
+  .options{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+  }
+  @media (max-width:600px){
+    .options{grid-template-columns:1fr;}
+  }
+  .opt{
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px 10px;
+    font-size:0.82rem;
+    cursor:pointer;
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    background:#fbfcfd;
+  }
+  .opt input{margin-top:3px;}
+  .opt.selected{
+    border-color:var(--accent);
+    background:#eaf2fb;
+  }
+  .score-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:6px;
+  }
+  .score-readout{
+    font-size:1.1rem;
+    font-weight:700;
+  }
+  .score-readout .max{font-weight:400;color:var(--muted);font-size:0.85rem;}
+  .progress-track{
+    flex:1 1 160px;
+    height:8px;
+    background:#e6e9ec;
+    border-radius:99px;
+    overflow:hidden;
+    min-width:120px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--accent);
+    width:0%;
+    transition:width .2s;
+  }
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+  button{
+    font:inherit;
+    cursor:pointer;
+    border-radius:8px;
+    padding:9px 16px;
+    font-size:0.88rem;
+    font-weight:600;
+    border:1px solid var(--border);
+    background:#fff;
+    color:var(--ink);
+  }
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  button.primary:hover{background:var(--accent-dark);}
+  button:hover{background:#f0f2f4;}
+  button.primary:hover{background:var(--accent-dark);}
+  .save-note{font-size:0.78rem;color:var(--muted);margin-top:10px;}
+  .save-note.saved{color:var(--good);}
+
+  .interp-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  @media (max-width:600px){.interp-grid{grid-template-columns:1fr;}}
+  .interp-panel{
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:14px 16px;
+  }
+  .interp-panel h3{margin:0 0 10px;font-size:0.9rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);}
+  .interp-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border-radius:8px;
+    font-size:0.85rem;
+    margin-bottom:6px;
+    border:1px solid transparent;
+  }
+  .interp-row .range{font-weight:700;font-variant-numeric:tabular-nums;}
+  .interp-row.hit{
+    font-weight:600;
+  }
+  .interp-row.tone-good{background:var(--good-bg);color:var(--good);}
+  .interp-row.tone-warn{background:var(--warn-bg);color:var(--warn);}
+  .interp-row.tone-bad{background:var(--bad-bg);color:var(--bad);}
+  .interp-row.dim{opacity:0.45;}
+  .interp-summary{
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px dashed var(--border);
+    font-size:0.85rem;
+    color:var(--muted);
+  }
+  .incomplete-note{
+    font-size:0.82rem;
+    color:var(--warn);
+    background:var(--warn-bg);
+    border-radius:8px;
+    padding:8px 10px;
+    margin-bottom:14px;
+  }
+  footer{margin-top:28px;color:var(--muted);font-size:0.78rem;}
+  .refs{padding-left:0;list-style:none;margin:0;}
+  .refs li{margin-bottom:8px;padding-left:1.6em;text-indent:-1.6em;}
+  .refs a{color:var(--accent);}
+  code{background:#eef1f3;padding:1px 5px;border-radius:4px;font-size:0.85em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page-header">
+    <h1>AM-PAC &ldquo;6-Clicks&rdquo; Calculator</h1>
+    <p class="subtitle">Basic Mobility &amp; Daily Activity short forms &mdash; raw score, discharge-planning bands, and PT/OT consult trigger.</p>
+  </header>
+
+  <div class="disclaimer">
+    <strong>Clinical decision-support tool only.</strong>
+    This calculator reproduces the scoring logic of the AM-PAC &ldquo;6-Clicks&rdquo; short forms for
+    convenience. It is not a substitute for clinical judgment, a licensed clinician's assessment,
+    or your institution's discharge-planning policy. AM-PAC is a trademark of Trustees of Boston
+    University; this tool is an independent, unofficial implementation. See the LICENSE file for
+    full terms.
+  </div>
+
+  <div class="card">
+    <div class="mode-picker" role="tablist" aria-label="Select short form">
+      <button type="button" class="mode-btn active" id="btn-mode-mobility" role="tab" aria-selected="true">
+        Basic Mobility
+        <small>Bed mobility, transfers, walking</small>
+      </button>
+      <button type="button" class="mode-btn" id="btn-mode-daily" role="tab" aria-selected="false">
+        Daily Activity
+        <small>Self-care &amp; dressing tasks</small>
+      </button>
+    </div>
+  </div>
+
+  <div class="card" id="form-card">
+    <h2 id="form-title">Basic Mobility short form</h2>
+    <p class="form-desc" id="form-desc">
+      Rate the patient's current ability to perform each activity. Select one response per item.
+    </p>
+
+    <div id="items-container"></div>
+
+    <div class="score-bar">
+      <div class="score-readout"><span id="raw-score">0</span><span class="max">&nbsp;/ 24 raw score</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="primary" id="btn-save">Save</button>
+      <button type="button" id="btn-reset">Reset this form</button>
+      <button type="button" id="btn-reset-all">Reset both forms</button>
+    </div>
+    <p class="save-note" id="save-note">Responses are saved automatically in this browser (key: <code>ampac6clicks_calc_v5</code>).</p>
+  </div>
+
+  <div class="card">
+    <h2>Score interpretation</h2>
+    <div id="incomplete-note" class="incomplete-note" style="display:none;">
+      Answer all 6 items to see a definitive interpretation. Bands below are calculated from items
+      answered so far and may change.
+    </div>
+    <div class="interp-grid">
+      <div class="interp-panel">
+        <h3>A &middot; Discharge destination</h3>
+        <div class="interp-row" id="row-home">
+          <span>18&ndash;24</span>
+          <span>Score pattern consistent with discharge to <strong>home</strong></span>
+        </div>
+        <div class="interp-row" id="row-facility">
+          <span>6&ndash;17</span>
+          <span>Score pattern consistent with discharge to a <strong>facility</strong> (SNF/IRF)</span>
+        </div>
+        <div class="interp-summary" id="summary-a">Enter responses to see a result.</div>
+      </div>
+      <div class="interp-panel">
+        <h3>B &middot; Therapy consult</h3>
+        <div class="interp-row" id="row-notneeded">
+          <span>22&ndash;24</span>
+          <span>Therapy consult <strong>may not be needed</strong></span>
+        </div>
+        <div class="interp-row" id="row-consult">
+          <span>6&ndash;17</span>
+          <span>Score <strong>triggers PT/OT consult</strong></span>
+        </div>
+        <div class="interp-summary" id="summary-b">Enter responses to see a result.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>About the AM-PAC &ldquo;6-Clicks&rdquo;</h2>
+    <p class="form-desc" style="margin-bottom:8px;">
+      The Activity Measure for Post-Acute Care (AM-PAC) &ldquo;6-Clicks&rdquo; short forms are brief,
+      6-item functional assessments used at the point of care&mdash;most often in acute care and
+      inpatient rehabilitation&mdash;to gauge a patient's basic mobility and daily activity function.
+      Each item is rated on a 4-point scale (1 = total assistance/unable to 4 = independent), and the
+      6 item scores are summed to a raw score ranging from 6 to 24. Higher raw scores indicate greater
+      independence. Published cutoffs (see references below) associate lower scores with a greater
+      likelihood of discharge to a post-acute facility and a higher likelihood of needing a physical
+      or occupational therapy consult; cutoffs are decision-support guidance, not diagnostic
+      thresholds, and should always be interpreted alongside the full clinical picture.
+    </p>
+    <p class="form-desc" style="margin:0;">See <code>ampac_6clicks.md</code> in this repository for the full item list, scoring anchors, and reference details.</p>
+  </div>
+
+  <footer>
+    <h2 style="font-size:0.95rem;">References</h2>
+    <ol class="refs">
+      <li>Haley SM, Coster WJ, Andres PL, Ludlow LH, Ni P, Bond TL, et al. Activity outcome measurement for postacute care. Med Care. 2004;42(1 Suppl):I49&ndash;I61.</li>
+      <li>Jette DU, Stilphen M, Ranganathan VK, Passek S, Frost FS, Jette AM. Validity of the AM-PAC &ldquo;6-Clicks&rdquo; inpatient daily activity and basic mobility short forms. Phys Ther. 2014;94(3):379&ndash;391.</li>
+      <li>Jette DU, Stilphen M, Ranganathan VK, Passek SD, Frost FS, Jette AM. AM-PAC &ldquo;6-Clicks&rdquo; functional assessment scores predict acute care hospital discharge destination. Phys Ther. 2014;94(9):1252&ndash;1261.</li>
+      <li>Jette DU, Stilphen M, Ranganathan VK, Passek SD, Frost FS, Jette AM. Interrater reliability of AM-PAC &ldquo;6-Clicks&rdquo; basic mobility and daily activity short forms. Phys Ther. 2015;95(5):758&ndash;766.</li>
+      <li>Menendez ME, et al. Does &ldquo;6-Clicks&rdquo; day 1 postoperative mobility score predict discharge disposition after total hip and knee arthroplasties? J Arthroplasty. 2016;31(9):1916&ndash;1920.</li>
+      <li>Warren M, Knecht J, et al. Association of AM-PAC &ldquo;6-Clicks&rdquo; basic mobility and daily activity scores with discharge destination. Phys Ther. 2021;101(4):pzab043.</li>
+    </ol>
+    <p style="margin-top:14px;">AM-PAC&reg; is a registered trademark of Trustees of Boston University. This calculator is an independent, unofficial tool and is not endorsed by or affiliated with Boston University or CRE Care, LLC. See <code>LICENSE</code> for details.</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "ampac6clicks_calc_v5";
+
+  var OPTIONS = [
+    {value:4, label:"4 – Independent", hint:"No help needed from another person"},
+    {value:3, label:"3 – A little help", hint:"Supervision, setup, or verbal cueing"},
+    {value:2, label:"2 – A lot of help", hint:"Moderate physical assistance required"},
+    {value:1, label:"1 – Dependent", hint:"Total assistance required, or not attempted"}
+  ];
+
+  var FORMS = {
+    basicMobility: {
+      title: "Basic Mobility short form",
+      desc: "Rate the patient's current ability to perform each mobility activity. Select one response per item.",
+      items: [
+        "Turning over in bed",
+        "Moving from lying to sitting on the edge of the bed",
+        "Moving from sitting to standing",
+        "Transferring between bed and chair (or wheelchair)",
+        "Walking in the room",
+        "Walking 50 feet with two turns"
+      ]
+    },
+    dailyActivity: {
+      title: "Daily Activity short form",
+      desc: "Rate the patient's current ability to perform each self-care activity. Select one response per item.",
+      items: [
+        "Eating a meal",
+        "Grooming (e.g., washing face and hands, brushing teeth)",
+        "Bathing self (bathing/showering, excluding transfers)",
+        "Dressing upper body",
+        "Dressing lower body",
+        "Putting on and taking off shoes and socks"
+      ]
+    }
+  };
+
+  var state = loadState();
+  var currentMode = state.mode || "basicMobility";
+
+  var itemsContainer = document.getElementById("items-container");
+  var formTitle = document.getElementById("form-title");
+  var formDesc = document.getElementById("form-desc");
+  var rawScoreEl = document.getElementById("raw-score");
+  var progressFill = document.getElementById("progress-fill");
+  var saveNote = document.getElementById("save-note");
+  var incompleteNote = document.getElementById("incomplete-note");
+  var btnMobility = document.getElementById("btn-mode-mobility");
+  var btnDaily = document.getElementById("btn-mode-daily");
+
+  function loadState(){
+    var fallback = {
+      version: 5,
+      mode: "basicMobility",
+      basicMobility: {},
+      dailyActivity: {},
+      savedAt: null
+    };
+    try{
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if(!raw) return fallback;
+      var parsed = JSON.parse(raw);
+      return {
+        version: 5,
+        mode: parsed.mode === "dailyActivity" ? "dailyActivity" : "basicMobility",
+        basicMobility: parsed.basicMobility && typeof parsed.basicMobility === "object" ? parsed.basicMobility : {},
+        dailyActivity: parsed.dailyActivity && typeof parsed.dailyActivity === "object" ? parsed.dailyActivity : {},
+        savedAt: parsed.savedAt || null
+      };
+    }catch(e){
+      return fallback;
+    }
+  }
+
+  function persist(showNote){
+    state.mode = currentMode;
+    state.savedAt = new Date().toISOString();
+    try{
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if(showNote){
+        saveNote.textContent = "Saved to this browser at " + new Date(state.savedAt).toLocaleTimeString() + ".";
+        saveNote.classList.add("saved");
+      }
+    }catch(e){
+      saveNote.textContent = "Could not save automatically (browser storage unavailable). Your entries will be lost on reload.";
+      saveNote.classList.remove("saved");
+    }
+  }
+
+  function renderItems(){
+    var form = FORMS[currentMode];
+    formTitle.textContent = form.title;
+    formDesc.textContent = form.desc;
+    itemsContainer.innerHTML = "";
+
+    form.items.forEach(function(label, idx){
+      var itemKey = "item" + (idx + 1);
+      var wrap = document.createElement("div");
+      wrap.className = "item";
+
+      var labelEl = document.createElement("div");
+      labelEl.className = "item-label";
+      labelEl.innerHTML = '<span class="item-num">' + (idx + 1) + ".</span>" + escapeHtml(label);
+      wrap.appendChild(labelEl);
+
+      var fieldset = document.createElement("fieldset");
+      var legend = document.createElement("legend");
+      legend.textContent = label;
+      fieldset.appendChild(legend);
+
+      var optionsEl = document.createElement("div");
+      optionsEl.className = "options";
+
+      var groupName = currentMode + "_" + itemKey;
+      var currentVal = state[currentMode][itemKey];
+
+      OPTIONS.forEach(function(opt){
+        var optLabel = document.createElement("label");
+        optLabel.className = "opt" + (currentVal === opt.value ? " selected" : "");
+
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = groupName;
+        input.value = String(opt.value);
+        if(currentVal === opt.value) input.checked = true;
+
+        input.addEventListener("change", function(){
+          state[currentMode][itemKey] = opt.value;
+          renderItems();
+          updateScore();
+          persist(false);
+        });
+
+        var textSpan = document.createElement("span");
+        textSpan.innerHTML = "<strong>" + opt.label + "</strong><br>" + opt.hint;
+
+        optLabel.appendChild(input);
+        optLabel.appendChild(textSpan);
+        optionsEl.appendChild(optLabel);
+      });
+
+      fieldset.appendChild(optionsEl);
+      wrap.appendChild(fieldset);
+      itemsContainer.appendChild(wrap);
+    });
+  }
+
+  function getScores(mode){
+    var form = FORMS[mode];
+    var answered = [];
+    for(var i = 1; i <= form.items.length; i++){
+      var v = state[mode]["item" + i];
+      if(typeof v === "number") answered.push(v);
+    }
+    return {
+      answeredCount: answered.length,
+      total: form.items.length,
+      sum: answered.reduce(function(a,b){return a+b;}, 0),
+      complete: answered.length === form.items.length
+    };
+  }
+
+  function updateScore(){
+    var s = getScores(currentMode);
+    rawScoreEl.textContent = s.sum;
+    var pct = Math.min(100, Math.round((s.sum / 24) * 100));
+    progressFill.style.width = pct + "%";
+
+    incompleteNote.style.display = s.complete ? "none" : "block";
+
+    updateInterpretation(s);
+  }
+
+  function setRowState(id, active, tone){
+    var el = document.getElementById(id);
+    el.classList.remove("hit","dim","tone-good","tone-warn","tone-bad");
+    if(active){
+      el.classList.add("hit");
+      if(tone) el.classList.add(tone);
+    } else {
+      el.classList.add("dim");
+    }
+  }
+
+  function updateInterpretation(s){
+    var summaryA = document.getElementById("summary-a");
+    var summaryB = document.getElementById("summary-b");
+    var modeLabel = FORMS[currentMode].title.replace(" short form", "");
+
+    if(s.answeredCount === 0){
+      setRowState("row-home", false);
+      setRowState("row-facility", false);
+      setRowState("row-notneeded", false);
+      setRowState("row-consult", false);
+      summaryA.textContent = "Enter responses to see a result.";
+      summaryB.textContent = "Enter responses to see a result.";
+      return;
+    }
+
+    var sum = s.sum;
+    var homeRange = sum >= 18 && sum <= 24;
+    var facilityRange = sum <= 17;
+    var notNeededRange = sum >= 22 && sum <= 24;
+    var consultRange = sum <= 17;
+
+    setRowState("row-home", homeRange, "good");
+    setRowState("row-facility", facilityRange, "bad");
+    setRowState("row-notneeded", notNeededRange, "good");
+    setRowState("row-consult", consultRange, "warn");
+
+    var prefix = s.complete ? "" : "(partial – " + s.answeredCount + "/" + s.total + " items) ";
+
+    if(homeRange){
+      summaryA.textContent = prefix + modeLabel + " raw score " + sum + "/24 falls in the 18–24 band — pattern consistent with discharge to home.";
+    } else if(facilityRange){
+      summaryA.textContent = prefix + modeLabel + " raw score " + sum + "/24 falls at or below 17 — pattern consistent with discharge to a facility (SNF/IRF).";
+    } else {
+      summaryA.textContent = prefix + modeLabel + " raw score " + sum + "/24 does not fall in the referenced 18–24 or ≤17 bands.";
+    }
+
+    if(notNeededRange){
+      summaryB.textContent = prefix + modeLabel + " raw score " + sum + "/24 falls in the 22–24 band — a therapy consult may not be needed, per clinician judgment.";
+    } else if(consultRange){
+      summaryB.textContent = prefix + modeLabel + " raw score " + sum + "/24 falls at or below 17 — this score triggers a recommended PT/OT consult.";
+    } else {
+      summaryB.textContent = prefix + modeLabel + " raw score " + sum + "/24 falls between 18 and 21 — outside the explicit cutoffs; use clinical judgment.";
+    }
+  }
+
+  function escapeHtml(str){
+    var div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function setMode(mode){
+    currentMode = mode;
+    btnMobility.classList.toggle("active", mode === "basicMobility");
+    btnMobility.setAttribute("aria-selected", mode === "basicMobility" ? "true" : "false");
+    btnDaily.classList.toggle("active", mode === "dailyActivity");
+    btnDaily.setAttribute("aria-selected", mode === "dailyActivity" ? "true" : "false");
+    renderItems();
+    updateScore();
+    persist(false);
+  }
+
+  btnMobility.addEventListener("click", function(){ setMode("basicMobility"); });
+  btnDaily.addEventListener("click", function(){ setMode("dailyActivity"); });
+
+  document.getElementById("btn-save").addEventListener("click", function(){
+    persist(true);
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", function(){
+    if(!window.confirm("Clear all responses for the " + FORMS[currentMode].title + "?")) return;
+    state[currentMode] = {};
+    renderItems();
+    updateScore();
+    persist(true);
+  });
+
+  document.getElementById("btn-reset-all").addEventListener("click", function(){
+    if(!window.confirm("Clear all responses for BOTH short forms?")) return;
+    state.basicMobility = {};
+    state.dailyActivity = {};
+    renderItems();
+    updateScore();
+    persist(true);
+  });
+
+  setMode(currentMode);
+})();
+</script>
+</body>
+</html>
